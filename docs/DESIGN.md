@@ -171,8 +171,10 @@ members: [a, b]         # kind: team のときのみ。個人 id
 
 ### 作り方と雛形の保護
 
-- 幹部が `game-template` の **Use this template** で `game-<name>` を **public** で作り、作者に Write を付ける。
-- **Settings → Pages → Source を GitHub Actions にする**。Pages の設定は雛形からコピーされないので、作品リポジトリごとに必要。
+- **作者が自分で** `game-template` の **Use this template** から `game-<name>` を **public** で作る（Org のメンバーは誰でもリポジトリを作れる設定にしている）。
+  作った人がそのリポジトリの Admin になる。共同制作者には作者が Write を付ける。
+- **Settings → Pages → Source を GitHub Actions にする**（作者が行う）。Pages の設定は雛形からコピーされないので、作品リポジトリごとに必要。
+- 作品リポジトリの中身はレビューを通らないが、作品一覧サイトへの掲載は本体サイトの PR のレビューで止められる。
 - 雛形そのものは誤操作から守る。ルールセットは雛形から作ったリポジトリにはコピーされないので、作品リポジトリには影響しない。
   - main：PR 必須（承認は 0 人でよい）、force push・削除禁止。バイパスは無し（owner も対象）
   - タグ：作成禁止。Release には新しいタグが要るので、雛形に Release を作れなくなる
@@ -288,7 +290,7 @@ shinshu-electronic-arts-production.github.io（public）に PR → ① と同じ
   Read にすると Org 内の他の private リポジトリもメンバー全員から読めるようになる点に注意。
   それを避けたい場合は Base permissions は None のままにし、Team `members`（全メンバー）に `seap-submissions` の Read を付ける。
 
-ブラウザ版・DL 版がある場合、作品リポジトリは幹部が `game-template` から作って作者に Release の作り方を案内する
+ブラウザ版・DL 版がある場合、作品リポジトリは作者が `game-template` から作り、README に従って Release を作る
 （Release のアップロードは Web 画面のドラッグ＆ドロップだけで済む）。
 
 ## 権限と運用
@@ -296,9 +298,9 @@ shinshu-electronic-arts-production.github.io（public）に PR → ① と同じ
 | 対象 | 設定 |
 |---|---|
 | Org owner | **2〜3 人**。代替わりで消えないようにする（引き継ぎ問題の根本対策） |
-| Team `officers` | 幹部。本体サイトの CODEOWNERS、作品リポジトリの作成権限 |
+| Team `officers` | 幹部。本体サイトの CODEOWNERS |
 | 本体サイト main | ブランチ保護：PR 必須、CODEOWNERS 承認 1、`check` 必須、force push 禁止 |
-| リポジトリ作成 | Org 設定で members のリポジトリ作成を許可するかは要相談（許可しないなら幹部が作る） |
+| リポジトリ作成 | members に許可する（作品リポジトリは作者が自分で作る） |
 | 公開範囲 | Free プランの Org は public リポジトリでしか Pages を使えないため、本体サイト・作品リポジトリは public。窓口の `seap-submissions` のみ private |
 | `seap-submissions` の閲覧 | メンバー全員が Issue を作れるようにする（Base permissions Read 以上、または全員 Team に Read） |
 
@@ -346,7 +348,7 @@ Discord の Bot は **登録そのものは行わず、②の Issue Form への�
 
 - サイト名・トップのデザイン
 - タグの初期リスト
-- 作品リポジトリの命名（`game-<name>` で良いか）と、members にリポジトリ作成を許可するか
+- 作品リポジトリの命名（`game-<name>` で良いか）
 - 作者ページに載せる情報の範囲（本名・学年は載せない前提）
 - `seap-submissions` を見せる方法（Base permissions を Read にするか、全員 Team を作るか）
 - OGP 画像（作品のカバーをそのまま使う想定）
