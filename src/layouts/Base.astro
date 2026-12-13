@@ -6,10 +6,12 @@ interface Props {
   description?: string;
   /** OGP 画像の URL（絶対パス or サイト内パス） */
   image?: string;
+  /** 検索エンジンに載せないページ（404 など） */
+  noindex?: boolean;
 }
 
 const SITE_NAME = 'SEAP 作品一覧';
-const { title, description = 'Shinshu Electronic Arts Production（SEAP）の作品一覧です。', image } = Astro.props;
+const { title, description = 'Shinshu Electronic Arts Production（SEAP）の作品一覧です。', image, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site) : undefined;
@@ -27,7 +29,7 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />

@@ -169,12 +169,29 @@ members: [a, b]         # kind: team のときのみ。個人 id
 
 ブラウザ版を自前で配信する作品と、DL 配布する作品だけが作る。
 
+### 作り方と雛形の保護
+
+- 幹部が `game-template` の **Use this template** で `game-<name>` を **public** で作り、作者に Write を付ける。
+- **Settings → Pages → Source を GitHub Actions にする**。Pages の設定は雛形からコピーされないので、作品リポジトリごとに必要。
+- 雛形そのものは誤操作から守る。ルールセットは雛形から作ったリポジトリにはコピーされないので、作品リポジトリには影響しない。
+  - main：PR 必須（承認は 0 人でよい）、force push・削除禁止。バイパスは無し（owner も対象）
+  - タグ：作成禁止。Release には新しいタグが要るので、雛形に Release を作れなくなる
+  - `deploy-web.yml` は雛形（`is_template`）の上では何もしない
+
 ### ブラウザ版の配信
 
 ビルド成果物を git にコミットしない。
 
 1. 作者は GitHub の Web 画面で Release を作り、`web.zip`（`index.html` が zip 直下にあるもの）を添付して公開する。
-2. `release: published` で `deploy-web.yml` が動き、`web.zip` を取得 → 展開 → `upload-pages-artifact` → `deploy-pages`。
+2. `release: published` で `deploy-web.yml` が動き、既定のブランチの上で自分自身を `workflow_dispatch`（入力：タグ）で起動し直す。
+   - `github-pages` 環境は既定のブランチからしかデプロイできず、release イベントのワークフローはタグの上で動くため、そのままでは拒否される。
+     起動し直す形にすると、作品リポジトリごとに環境の設定を変えずに済む（`GITHUB_TOKEN` による `workflow_dispatch` は例外的に許可されている）。
+   - プレリリースは公開しない（お試し用）。
+3. 起動し直したワークフローが `web.zip` を取得 → 展開・検証 → `upload-pages-artifact` → `deploy-pages`。
+   - 検証：zip の外を指すパス（絶対パス・`..`）があれば中止。`index.html` が 1 階層下にあれば（フォルダごと zip にした場合）その中身を使う。
+     展開後 1 GB を超えたら中止。Brotli（`.br`）のファイルがあれば警告。
+   - `web.zip` の無い Release（DL 配布だけ）では何もしない。
+   - Actions タブから手動で実行すれば、Release を作り直さずに公開し直せる。
 
 こうすると Git の 100 MB / ファイル制限、LFS のファイルが Pages で配信されない問題、リポジトリの肥大化をすべて避けられる。
 Release asset は 1 ファイル 2 GiB までだが、Pages の公開サイトは 1 GB までなので、展開後 1 GB を超えるものはブラウザ版にしない。
