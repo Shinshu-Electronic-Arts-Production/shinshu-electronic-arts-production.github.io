@@ -285,7 +285,6 @@ shinshu-electronic-arts-production.github.io（public）に PR → ① と同じ
 | 公開範囲 | Free プランの Org は public リポジトリでしか Pages を使えないため、本体サイト・作品リポジトリは public。窓口の `seap-submissions` のみ private |
 | `seap-submissions` の閲覧 | メンバー全員が Issue を作れるようにする（Base permissions Read 以上、または全員 Team に Read） |
 
-- 代替わり時のチェックリスト（owner の追加、`officers` の入れ替え、GitHub App の管理者と秘密鍵の更新）を `docs/HANDOVER.md` に置く。
 - GitHub Pages の目安：公開サイト 1 GB、帯域 100 GB / 月（ソフトリミット）。超えそうな人気作が出たら別途検討する。
 
 ## 移行
