@@ -18,7 +18,19 @@ export function usedTags(games: Game[]): { tag: string; count: number }[] {
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'ja'));
 }
 
-export const tagUrl = (tag: string) => `/tags/${encodeURIComponent(tag)}/`;
+/**
+ * 作者ページに並べる作品：本人（チーム）の作品と、本人が入っているチームの作品。
+ * これが空の作者にはページを作らないので、リンクする前に確認する。
+ */
+export function gamesOfAuthor(author: Author, authors: Author[], games: Game[]): Game[] {
+  const teamIds = authors
+    .filter((a) => a.data.members?.some((m) => m.id === author.id))
+    .map((a) => a.id);
+  const ids = new Set([author.id, ...teamIds]);
+  return games.filter((g) => g.data.authors.some((a) => ids.has(a.id)));
+}
+
+export const tagUrl =(tag: string) => `/tags/${encodeURIComponent(tag)}/`;
 export const authorUrl = (id: string) => `/authors/${id}/`;
 export const gameUrl = (id: string) => `/games/${id}/`;
 
