@@ -1,0 +1,12 @@
+---
+// GitHub Pages は存在しない URL に dist/404.html を返す（作品リポジトリのパスで Pages が無い場合も含む）
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="ページが見つかりません" noindex>
+  <section class="hero">
+    <h1>ページが見つかりません</h1>
+    <p>URL が間違っているか、ページが移動・削除された可能性があります。</p>
+    <a class="button" href="/games/">作品一覧へ</a>
+  </section>
+</Base>
