@@ -1,37 +1,41 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { getCollection, getEntries } from 'astro:content';
+import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import GameCard from '../../components/GameCard.astro';
-import { getVisibleGames, authorUrl, type Author, type Game } from '../../lib/games';
+import { getVisibleGames, gamesOfAuthor, authorUrl, type Author, type Game } from '../../lib/games';
 
 export const getStaticPaths = (async () => {
   const games = await getVisibleGames();
   const authors = await getCollection('authors');
-  return (
-    authors
-      .map((author) => {
-        // 個人ページには、その人が入っているチームの作品も並べる
-        const teamIds = authors
-          .filter((a) => a.data.members?.some((m) => m.id === author.id))
-          .map((a) => a.id);
-        const ids = new Set([author.id, ...teamIds]);
-        return {
-          params: { id: author.id },
-          props: { author, games: games.filter((g) => g.data.authors.some((a) => ids.has(a.id))) },
-        };
-      })
-      // 公開作品の無い作者のページは作らない
-      .filter((p) => p.props.games.length > 0)
-  );
+  // 公開作品の無い作者のページは作らない
+  const withPage = authors.filter((a) => gamesOfAuthor(a, authors, games).length > 0);
+  const pageIds = new Set(withPage.map((a) => a.id));
+  return withPage.map((author) => ({
+    params: { id: author.id },
+    props: {
+      author,
+      games: gamesOfAuthor(author, authors, games),
+      // メンバー・所属チームのうちページのある人だけリンクにする（無い人へのリンクは 404 になる）
+      members: (author.data.members ?? []).map((m) => {
+        const a = authors.find((x) => x.id === m.id)!;
+        return { name: a.data.name, href: pageIds.has(a.id) ? authorUrl(a.id) : undefined };
+      }),
+      teams: authors
+        .filter((a) => a.data.members?.some((m) => m.id === author.id))
+        .map((t) => ({ name: t.data.name, href: pageIds.has(t.id) ? authorUrl(t.id) : undefined })),
+    },
+  }));
 }) satisfies GetStaticPaths;
 
-const { author, games } = Astro.props as { author: Author; games: Game[] };
+type Ref = { name: string; href?: string };
+const { author, games, members, teams } = Astro.props as {
+  author: Author;
+  games: Game[];
+  members: Ref[];
+  teams: Ref[];
+};
 const { name, kind, github, x } = author.data;
-const members = author.data.members ? await getEntries(author.data.members) : [];
-const teams = (await getCollection('authors')).filter((a) =>
-  a.data.members?.some((m) => m.id === author.id),
-);
 ---
 
 <Base title={name} description={`${name} の作品`}>
@@ -48,7 +52,7 @@ const teams = (await getCollection('authors')).filter((a) =>
         {members.map((m, i) => (
           <>
             {i > 0 && '、'}
-            <a href={authorUrl(m.id)}>{m.data.name}</a>
+            {m.href ? <a href={m.href}>{m.name}</a> : m.name}
           </>
         ))}
       </p>
@@ -61,7 +65,7 @@ const teams = (await getCollection('authors')).filter((a) =>
         {teams.map((t, i) => (
           <>
             {i > 0 && '、'}
-            <a href={authorUrl(t.id)}>{t.data.name}</a>
+            {t.href ? <a href={t.href}>{t.name}</a> : t.name}
           </>
         ))}
       </p>
