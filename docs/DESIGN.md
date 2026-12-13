@@ -47,9 +47,9 @@ GitHub Org: Shinshu-Electronic-Arts-Production
 ├─ game-template                                  … 作品リポジトリの雛形（template repository）
 │    .github/workflows/deploy-web.yml             ← Release の web.zip を Pages へ
 │
-└─ game-<name>（作品ごと、必要な作品だけ）
+└─ <repo>（作品ごと、必要な作品だけ。名前は自由）
      Releases: web.zip（ブラウザ版） / <name>-windows.zip 等（DL 配布）
-     Pages:    …github.io/game-<name>/（web.zip を展開したもの）
+     Pages:    …github.io/<repo>/（web.zip を展開したもの）
 ```
 
 - 本体サイトにはゲームの実体を置かない。リンク（と自前配信分の埋め込み）だけを持つ。
@@ -100,10 +100,10 @@ platforms: [web, windows]          # web | windows | mac | linux | android
 cover: ./cover.png
 screenshots: [./ss1.png, ./ss2.png]
 links:                             # 各項目は任意。あるものだけ書く（1 つ以上必須）
-  play: https://shinshu-electronic-arts-production.github.io/game-xxx/   # 自前配信のブラウザ版
+  play: https://shinshu-electronic-arts-production.github.io/my-game/   # 自前配信のブラウザ版
   unityroom: https://unityroom.com/games/xxx
-  download: https://github.com/Shinshu-Electronic-Arts-Production/game-xxx/releases/latest
-  source: https://github.com/Shinshu-Electronic-Arts-Production/game-xxx  # ソースを公開する場合のみ
+  download: https://github.com/Shinshu-Electronic-Arts-Production/my-game/releases/latest
+  source: https://github.com/Shinshu-Electronic-Arts-Production/my-game  # ソースを公開する場合のみ
 embed: true                        # 任意。play を作品ページに iframe で埋め込むか
 draft: false
 ---
@@ -117,7 +117,7 @@ draft: false
   ```yaml
   # ダウンロード配布だけ（ソース非公開）
   links:
-    download: https://github.com/Shinshu-Electronic-Arts-Production/game-xxx/releases/latest
+    download: https://github.com/Shinshu-Electronic-Arts-Production/my-game/releases/latest
   ```
 
   ```yaml
@@ -171,8 +171,13 @@ members: [a, b]         # kind: team のときのみ。個人 id
 
 ### 作り方と雛形の保護
 
-- **作者が自分で** `game-template` の **Use this template** から `game-<name>` を **public** で作る（Org のメンバーは誰でもリポジトリを作れる設定にしている）。
+- **作者が自分で** `game-template` の **Use this template** から作品リポジトリを **public** で作る（Org のメンバーは誰でもリポジトリを作れる設定にしている）。
   作った人がそのリポジトリの Admin になる。共同制作者には作者が Write を付ける。
+- リポジトリ名は自由（`game-` などの接頭辞は付けない）。ブラウザ版の URL `…github.io/<repo>/` になるので、英小文字・数字・ハイフンにして後から変えない。
+  - 本体サイトのトップのパスと同じ名前（`games` `tags` `authors` `about` `_astro` `favicon.svg` `404.html`）は、
+    作品か本体サイトのどちらかが表示されなくなるので使えない。`deploy-web.yml` がリポジトリ名を確認し、該当すれば公開を止める。
+  - **本体サイトのトップにページ・フォルダを増やしたら、`game-template` の `.github/scripts/check-repo-name.sh` の一覧にも足す。**
+    雛形から作った既存の作品リポジトリには反映されないので、その名前のリポジトリが既に無いかも確認する。
 - **Settings → Pages → Source を GitHub Actions にする**（作者が行う）。Pages の設定は雛形からコピーされないので、作品リポジトリごとに必要。
 - 作品リポジトリの中身はレビューを通らないが、作品一覧サイトへの掲載は本体サイトの PR のレビューで止められる。
 - 雛形そのものは誤操作から守る。ルールセットは雛形から作ったリポジトリにはコピーされないので、作品リポジトリには影響しない。
@@ -348,7 +353,6 @@ Discord の Bot は **登録そのものは行わず、②の Issue Form への�
 
 - サイト名・トップのデザイン
 - タグの初期リスト
-- 作品リポジトリの命名（`game-<name>` で良いか）
 - 作者ページに載せる情報の範囲（本名・学年は載せない前提）
 - `seap-submissions` を見せる方法（Base permissions を Read にするか、全員 Team を作るか）
 - OGP 画像（作品のカバーをそのまま使う想定）
